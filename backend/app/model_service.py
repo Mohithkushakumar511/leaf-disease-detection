@@ -1,5 +1,6 @@
 """Singleton model loading and inference service reusing the exact test_model.py setup."""
 
+import gc
 import io
 import json
 import time
@@ -61,6 +62,13 @@ class CashewDiseaseClassifier:
                 f"Label count mismatch: {len(self.label_names)} != {self.num_classes}."
             )
 
+        if self.device.type == "cpu":
+            torch.set_num_threads(1)
+            try:
+                torch.set_num_interop_threads(1)
+            except RuntimeError:
+                pass
+
         model = timm.create_model(
             self.architecture,
             pretrained=False,
@@ -68,6 +76,12 @@ class CashewDiseaseClassifier:
         )
         state_dict = load_file(str(weights_path), device="cpu")
         model.load_state_dict(state_dict, strict=True)
+        del state_dict
+        gc.collect()
+
+        for param in model.parameters():
+            param.requires_grad_(False)
+
         model.to(self.device)
         model.eval()
 
@@ -95,10 +109,13 @@ class CashewDiseaseClassifier:
         except (UnidentifiedImageError, OSError) as exc:
             raise ValueError(f"Invalid or unreadable image file: {exc}") from exc
 
+        del image_bytes
         start_time = time.perf_counter()
-        input_tensor = self.transform(image).unsqueeze(0).to(self.device)
+        input_tensor = self.transform(image).unsqueeze(0)
+        del image
+        input_tensor = input_tensor.to(self.device)
 
-        with torch.no_grad():
+        with torch.inference_mode():
             logits = self.model(input_tensor)
             probabilities = torch.softmax(logits, dim=-1)[0]
 
@@ -114,6 +131,7 @@ class CashewDiseaseClassifier:
             }
             for idx in sorted_indices
         ]
+        del input_tensor, logits, probabilities
 
         return {
             "predicted_class": all_predictions[0]["label"],
