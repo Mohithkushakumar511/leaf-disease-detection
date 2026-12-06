@@ -1,0 +1,10 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+timm
+safetensors
+huggingface_hub
+pillow
+fastapi
+uvicorn
+python-multipart

@@ -77,3 +77,31 @@ docker compose up --build -d
 
 - Frontend (Nginx): `http://localhost`
 - Backend API: `http://localhost:8000/api/health`
+
+## Cloud Deployment (Render + Vercel)
+
+### 1. Deploy Backend on Render (CPU-Only)
+
+- **Root Directory**: `backend`
+- **Build Command**: `pip install -r requirements-render.txt`
+- **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Health Check Path**: `/api/health`
+- **Recommended Instance**: Standard (`2 GB` RAM) for reliable PyTorch + ConvNeXt-Small CPU inference.
+- **Environment Variables**:
+  - `ALLOWED_ORIGINS`: Set to your deployed Vercel URL (no trailing slash) once Vercel is deployed.
+- You can also deploy using the included `render.yaml` Blueprint at the repository root.
+
+### 2. Deploy Frontend on Vercel
+
+- **Root Directory**: `frontend`
+- **Framework Preset**: Vite
+- **Build Command**: `npm run build`
+- **Output Directory**: `dist`
+- **SPA Routing**: Configured via `frontend/vercel.json`
+- **Environment Variables**:
+  - `VITE_API_BASE_URL`: Set to your live Render backend URL (no trailing slash).
+
+### 3. Finalize CORS
+
+After Vercel gives you your live frontend URL, update `ALLOWED_ORIGINS` in the Render dashboard with that exact URL and redeploy/restart the Render service.
+
