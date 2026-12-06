@@ -1,0 +1,11 @@
+# Note: If you already have a CUDA-enabled PyTorch (torch / torchvision) installation,
+# avoid reinstalling or downgrading it unnecessarily when installing dependencies.
+torch
+torchvision
+timm
+safetensors
+huggingface_hub
+pillow
+fastapi
+uvicorn
+python-multipart

@@ -1,0 +1,33 @@
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*secret*
+*credentials*
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+npm-debug.log*
+
+# Local datasets, review sheets, and archives
+backend/dataset/
+backend/gummosis/
+backend/review/
+*.zip
+*.mp4
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
